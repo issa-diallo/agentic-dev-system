@@ -182,7 +182,32 @@ Solliciter l’utilisateur seulement pour une décision indispensable sans répo
 dans les sources ou une autorisation effectivement manquante. Les gates restent
 obligatoires ; un conflit avec une règle du projet n’est pas une auto-autorisation.
 
-À livraison : URL ticket/PR, branche/worktree, résultats Verify/Review/PR_SCOPE/CI,
-risques et état READY_FOR_HUMAN. À blocage : cause, état Git, agents encore actifs,
-preuves, unités affectées et prochaine action ; préserver le travail pour reprise
-avec la même URL. Ne jamais contourner une permission ni fusionner automatiquement.
+Pour une mission explicitement limitée à une phase et terminée avec succès,
+indiquer la phase, son verdict réel et les preuves pertinentes.
+
+Dans la réponse finale d’une livraison `READY_FOR_HUMAN` ou d’un blocage,
+suivre cet ordre.
+
+1. Mettre en tête le lien de la PR et l’état de livraison (`READY_FOR_HUMAN` ou
+   `BLOCKED`). Utiliser le lien du ticket si la PR n’existe pas encore.
+2. Restituer chaque avis sur la révision présentée, avec le rôle ou l’identité
+   observée, le verdict réel du rapport et son motif principal en une ou deux
+   phrases. Présenter séparément l’avis du Lead Tech si sa lecture est distincte.
+   Un même reviewer peut figurer sur une ligne avec ses deux rôles. Faire
+   ressortir les réserves qui pèsent sur la décision, les désaccords et les
+   corrections encore attendues. Signaler toute revue requise absente ou
+   périmée et préciser quelle revue obtenir sur la révision actuelle.
+3. Montrer un seul exemple court avant/après à partir des vérifications.
+   Si l’effet reste à vérifier dans une livraison bloquée, décrire l’effet
+   attendu et le contrôle à effectuer.
+4. Indiquer le lien du ticket, la branche, le worktree, les résultats
+   Verify/Review/PR_SCOPE/CI et les risques pertinents. En cas de blocage,
+   préciser la cause, l’état Git, les agents encore actifs, les preuves
+   disponibles et les unités affectées. Préserver le travail pour une reprise
+   avec la même URL.
+5. Terminer par la décision attendue. En `READY_FOR_HUMAN`, demander le feu vert
+   pour fusionner ou une demande de correction. En `BLOCKED`, indiquer la
+   correction ou la vérification nécessaire pour reprendre la livraison.
+
+La restitution s’appuie sur les rapports de revue et les gates applicables.
+La fusion reste soumise à une autorisation explicite et hors de cette mission.
