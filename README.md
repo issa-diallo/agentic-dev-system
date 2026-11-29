@@ -109,6 +109,7 @@ Ce sont des **niveaux de méthode selon le risque**, **pas** des interrupteurs q
 | **Règles avancées de routage** | **OFF** | `routing_policy.enabled: true` + règles et modèles **vérifiés** ([modèles](docs/agentic/MODELS.md), [guide](docs/agentic/MULTI_MODEL_GUIDE.md)) | Choisir explicitement le modèle par rôle/phase, risque ou contrainte |
 | **Abonnement uniquement** | **OFF dans le template** | `run.subscription_only: true` et contrôle des CLI/comptes ([guide](docs/agentic/MULTI_MODEL_GUIDE.md)) | Refuser clés API, endpoints et proxies payants ; prérequis des deux modules ci-dessus |
 | **Modèle d'exemple DeepSeek / OpenCode** | **OFF** | Entrée `models[].enabled: false` à remplacer/configurer et qualifier ; vérifier le harnais et son mode de facturation | Ajouter un fournisseur si vous le souhaitez ; **ce n'est pas un module d'orchestration** |
+| **Renouvellement automatique du contexte Codex** | **OFF** | Lancer explicitement la mission avec `python3 scripts/agentic-run.py context run --request REQUETE.json` en suivant le [guide d’activation](docs/agentic/CONTEXT.md#renouvellement-automatique-du-contexte-opt-in) | Reprendre une mission longue dans une nouvelle session Codex à partir d’un handoff vérifié |
 
 **Nuances importantes :**
 
