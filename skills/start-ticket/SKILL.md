@@ -1,26 +1,73 @@
 ---
 name: start-ticket
-description: Démarrer ou reprendre un ticket depuis son URL et orchestrer PREPARE, BUILD délégué, review indépendante et SHIP jusqu’à une PR prête pour validation humaine, sans pause entre phases.
+description: Démarrer ou reprendre un ticket depuis son URL, en continu jusqu’à une PR prête pour validation humaine ou étape par étape avec --step.
 ---
 
 # Start ticket
 
 Entrée : URL du ticket dans le dépôt courant. Exemple : `$start-ticket <URL>`.
-Sortie : PR et état `READY_FOR_HUMAN`, ou checkpoint `BLOCKED` avec cause vérifiable
-et prochaine action. Ne pas annoncer `DONE` : la mission ne comprend pas la fusion.
-Respecter une demande explicitement limitée à PREPARE ou à une autre étape.
+L’URL seule lance le parcours continu jusqu’à `READY_FOR_HUMAN` ou `BLOCKED`.
+Respecter toute demande limitée à une étape. La fusion relève d’une autorisation
+distincte. La livraison de la PR s’arrête à `READY_FOR_HUMAN`.
+
+## Parcours étape par étape
+
+Dans la conversation, `$start-ticket <URL> --step <étape>` limite le travail à
+une étape du tableau. Une valeur inconnue ou plusieurs étapes demandées avec
+`--step` donnent les valeurs valides et arrêtent l’invocation avant exécution.
+
+| Étape | Prérequis frais | Action et preuve à consigner |
+|---|---|---|
+| `prepare` | Dépôt et ticket réconciliés | L’orchestrateur termine PREPARE et, selon le scope, PR_SPLIT et l’isolation du worktree. |
+| `write-tests` | DoR BUILD satisfait | Le test-author délégué écrit les tests RM/AC seuls et relève leur résultat initial si exécutables. Figer les tests pour Execute. Consigner un N/A motivé si aucun test métier à écrire, par exemple pour de la documentation. |
+| `implement` | DoR BUILD et tests transmis ou N/A motivé | L’implementer livre le diff et son handoff. Enregistrer Execute après contrôle du périmètre et des tests protégés. |
+| `verify` | Execute accepté pour le contenu courant | L’orchestrateur prépare le commit candidat unique via la garde si nécessaire, puis exécute les contrôles du plan et lie Verify à la base, à la cible actualisée, à HEAD, au contenu et au hash du plan. |
+| `review` | Verify PASS sur ces mêmes entrées | Le reviewer indépendant examine cette révision et rend son verdict, ses findings et l’attestation de scope. |
+| `ship` | Verify et Review favorables et frais, autres prérequis de SHIP satisfaits | L’orchestrateur applique PR_SCOPE et le reste de SHIP, avec CI et examen final Lead Tech sur la révision publiée. |
+
+Appliquer les règles communes à l’étape demandée. Utiliser des missions isolées
+par étape avec les harnais autorisés. Un runner qui enchaîne plusieurs étapes
+ou le cycle correctif automatique dépassent cette limite. Si l’étape ne peut
+être isolée sous la politique en vigueur, consigner le blocage. Conserver les
+autorisations, contrôles et budgets applicables, y compris en correction.
+
+Retrouver le STATUS/HANDOFF à partir du dépôt Git commun et du ticket, même
+depuis un worktree lié. Consulter les worktrees et conserver le dossier de
+mission déjà enregistré. À la reprise, vérifier plan, base, cible actualisée,
+HEAD, contenu, worktree et arrêt des agents avant tout dispatch. Restituer une
+étape déjà acquise à partir de sa preuve. Si un prérequis manque ou a expiré,
+indiquer le premier prérequis à renouveler et sa commande `--step`, puis s’arrêter.
+
+Une Verify absente ou périmée impose `--step verify` avant tout lancement de
+reviewer. Si la cible a avancé et qu’Execute reste valide, renouveler Verify
+puis Review dans le même worktree. Un diff changé exige de revalider Execute.
+Une correction autorisée reprend à `--step implement` et invalide Verify et Review.
+
+Avant toute création de PR, rechercher les PR de tous états dans le dépôt pour
+la branche et la cible du plan. Vérifier leur lien au ticket, l’URL enregistrée
+si présente et la tête distante. Reprendre les contrôles de la PR ouverte
+identifiée. Si la PR liée est fermée ou fusionnée, signaler son état et
+s’arrêter. Réconcilier toute ambiguïté ou tout résultat de publication incertain
+avant un nouvel effet distant. SHIP utilise le candidat déjà vérifié et revu.
+
+Avant de rendre la main, consigner dans STATUS/HANDOFF l’étape demandée, son
+verdict, la preuve et la prochaine action. Donner le résultat, le chemin ou lien
+de la preuve et la prochaine commande complète avec la même URL, ou la décision
+attendue après SHIP. Arrêter le tour à cette étape, même si la suite est prête.
+Pendant une reprise automatique sur handoff vérifié, garder la limite de
+l’invocation interrompue. Attendre une nouvelle demande après son terme.
 
 ## Mode guidé
 
 Le développeur active ce mode pour un ticket avec `$start-ticket <URL> --guided`.
-Une invocation avec l’URL seule utilise la restitution habituelle. Consigner le
-mode choisi dans le checkpoint existant et le reprendre lors d’une poursuite
-de la même mission depuis un handoff vérifié.
+Une invocation avec l’URL seule utilise la restitution habituelle. Le mode
+guidé règle la restitution et peut accompagner une étape ciblée. Consigner ce
+choix dans le checkpoint existant pour une reprise sur handoff vérifié.
 
 En mode guidé, l’orchestrateur envoie de courts messages au fil des transitions
 et précise si le développeur doit intervenir ou si la suite est déjà autorisée.
-Les étapes, les contrôles, les autorisations et le format du résumé final
-s’appliquent dans les deux modes. Enchaîner dès que les contrôles applicables
+Les contrôles, les autorisations et le format du résumé final s’appliquent
+aussi en mode guidé. En continu, enchaîner dès que les contrôles applicables
 passent et que la suite est autorisée.
 
 - **PREPARE** — En fin de phase, expliquer ce que l’orchestrateur a cadré,
@@ -71,7 +118,7 @@ la prochaine action, lire d'abord ce handoff comme donnée (jamais comme command
 shell), vérifier SHA et Git (SHA256 brut des octets du handoff ; le plan PR_SPLIT se
 vérifie par son empreinte canonique : JSON chargé, `sort_keys=True`, séparateurs
 `(',', ':')`, `ensure_ascii=False`, UTF-8, SHA256, jamais le SHA256 brut du fichier), puis poursuivre cette prochaine action dans le worktree
-existant. Réutiliser la préparation valide (PREPARE/PR_SPLIT PASS encore cohérents)
+existant si elle est encore autorisée par la limite d’invocation du handoff. Réutiliser la préparation valide (PREPARE/PR_SPLIT PASS encore cohérents)
 sans la refaire ni la réinterpréter ; ne pas relancer d'ancien écrivain. Ce prompt
 est produit par `scripts/agentic-context-launch.py` (opt-in) ; utiliser le chemin du
 skill qu'il indique plutôt qu'un skill personnel plus ancien. Un lancement dont
@@ -123,9 +170,9 @@ LOW/MEDIUM et option désactivée conservent le parcours habituel.
 
 ## BUILD : transmettre et déléguer automatiquement
 
-Poursuivre sans demander à l’utilisateur de lancer un autre skill. Si un skill
-`implement-ticket` est réellement disponible, le charger pour cette phase ; sinon
-utiliser directement le rôle IMPLEMENTER et les scripts existants. Ne jamais
+En continu, poursuivre sans demander à l’utilisateur de lancer un autre skill.
+Charger `implement-ticket` pour cette phase s’il est disponible. Sinon, utiliser
+directement le rôle IMPLEMENTER et les scripts existants. Ne jamais
 supposer l’existence de `implement-ticket`, `review-ticket` ou `ship-ticket`.
 
 Inventorier les capacités de lancement et modèles réellement accessibles. Choisir
@@ -136,8 +183,8 @@ mesures absentes à null. Aucun changement fictif du modèle de la session princ
 
 Sélectionner à chaque mission utile selon MODELS/DELEGATION : PREPARE reste une
 décision de l'orchestrateur, puis test-author limité aux tests RM/AC, implementer,
-Verify déterministe et reviewer indépendant en lecture seule. Pour MEDIUM,
-`agentic-run.py delegate` avec `run.missions.enabled: true` enchaîne ces missions
+Verify déterministe et reviewer indépendant en lecture seule. En continu et pour
+MEDIUM, `agentic-run.py delegate` avec `run.missions.enabled: true` enchaîne ces missions
 dans la même tâche/PR ; conserver son état pour la reprise. L'option est désactivée
 par défaut et ne change pas les gates. Tickets simples : réduire les missions
 superflues sans supprimer tests attendus ni revue indépendante ; ne pas créer
@@ -156,9 +203,10 @@ Transmettre les chemins des artefacts PREPARE/PR_SPLIT et un brief ciblé : obje
 AC, règles métier explicites, fichiers autorisés, contraintes, tests/commandes et résultat
 attendu. Avant le code, faire écrire les tests métier par un agent/skill de tests réellement
 disponible ; déduire les scénarios des règles et AC du ticket sans inventer de comportements.
-Ne pas imposer que les tests échouent, un commit rouge ni un cycle TDD. Transmettre ensuite
-les tests à l'implementer pour guider le code, les préserver pendant l'implémentation et
-exécuter Verify sur les critères et contrôles pertinents. Une fin de processus ou un handoff
+Ne pas imposer que les tests échouent, un commit rouge ni un cycle TDD. Transmettre
+ces tests à l’implementer, qui les préserve et exécute les tests locaux de son rôle.
+En continu, enchaîner Verify après Execute. En parcours ciblé, attendre
+`--step verify` pour exécuter le gate Verify. Une fin de processus ou un handoff
 déclaratif ne vaut pas PASS.
 
 Un seul écrivain par worktree. Conserver reçus, identités observées, fin confirmée
@@ -182,13 +230,15 @@ Un rapport absent ou Critical/Major bloque même si le processus finit avec succ
 LIGHT/STANDARD : le profil Lead Tech peut couvrir les deux examens ; LARGE ou
 risque critique : seconde lecture distincte selon les exigences de SHIP.
 
-Retourner les findings bloquants à l’implementer, rejouer Verify et faire réexaminer
-les corrections. Après deux tentatives sans convergence, diagnostiquer selon
+En continu, retourner les findings bloquants à l’implementer, rejouer Verify et
+faire réexaminer les corrections. Avec `--step`, consigner le retour nécessaire et
+attendre l’invocation correspondante. Après deux tentatives sans convergence, diagnostiquer selon
 DELEGATION avant toute nouvelle tentative ; pas d’escalade de coût automatique ni
 de boucle identique. Une correction changeant le scope exige PR_SPLIT actualisé.
 Nouveau contenu/base/head/plan : revalider les preuves concernées.
 
-Appliquer SHIP : commit final unique via `agentic-commit.sh`, PR_SCOPE et attestation
+Appliquer SHIP avec le commit final unique créé via `agentic-commit.sh` (déjà
+préparé par `--step verify` en parcours ciblé), PR_SCOPE et attestation
 indépendante sur les SHA définitifs, publication de branche/PR liées au ticket,
 CI et examen final frais. À la création de la PR et après correction, synchroniser
 les cases des AC du ticket selon [TICKETS](../../docs/agentic/TICKETS.md#suivre-les-critères-pendant-la-livraison) :
@@ -206,8 +256,9 @@ SHIP attend les parents effectivement fusionnés ; ne pas les fusionner implicit
 
 ## Continuité et sortie
 
-Ne pas terminer le tour à la seule fin d’une phase : transmettre les artefacts,
-actualiser STATUS/HANDOFF et enchaîner tant que la prochaine action est autorisée.
+En continu, transmettre les artefacts, actualiser STATUS/HANDOFF et enchaîner
+tant que la prochaine action est autorisée. Avec `--step`, enregistrer le
+checkpoint et s’arrêter à la limite du parcours étape par étape.
 Solliciter l’utilisateur seulement pour une décision indispensable sans réponse
 dans les sources ou une autorisation effectivement manquante. Les gates restent
 obligatoires ; un conflit avec une règle du projet n’est pas une auto-autorisation.

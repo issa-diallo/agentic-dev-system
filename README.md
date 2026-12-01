@@ -49,6 +49,8 @@ Pour savoir qui intervient, quels contrôles ont abouti et quand une décision v
 $start-ticket https://github.com/organisation/depot/issues/123 --guided
 ~~~
 
+[Suivre un ticket étape par étape](docs/agentic/STEP_BY_STEP.md) pour examiner chaque résultat avant de poursuivre.
+
 **Résultat visé :** une PR préparée avec preuves, arrêt possible en `BLOCKED` ou `READY_FOR_HUMAN`. **Aucune fusion automatique :** la validation humaine requise reste obligatoire.
 
 ## Fonctionnement
