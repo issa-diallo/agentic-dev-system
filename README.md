@@ -53,15 +53,17 @@ $start-ticket https://github.com/organisation/depot/issues/123 --guided
 
 ## Fonctionnement
 
-~~~text
-Ticket / besoin
-      |
-      v
-PREPARE ──> BUILD ──> SHIP ──> READY_FOR_HUMAN
-  cadrage      code       preuves    validation humaine
-  PR_SPLIT     Verify     PR_SCOPE   avant fusion
-               Review     CI
-~~~
+![Agentic Dev System, du ticket à la fusion. Depuis l’URL donnée avec $start-ticket, l’orchestrateur retrouve les règles du dépôt et l’état du ticket, cadre les critères et les tests avant le code et découpe le travail à raison d’une capacité par PR. Tests et code sont réunis dans un worktree isolé. Verify produit les preuves et un reviewer indépendant examine le diff. En SHIP, le diff est contrôlé contre le plan, puis la CI et l’avis Lead Tech ouvrent READY_FOR_HUMAN. Le développeur autorise la fusion ou demande une correction, qui relance BUILD et ses contrôles. Fusion autorisée et nettoyage mènent à DONE.](docs/agentic/workflow.svg)
+
+[Agrandir l’illustration](docs/agentic/workflow.svg) · [Lire le workflow détaillé](docs/agentic/WORKFLOW.md)
+
+<details>
+<summary>Exemples de skills selon le contexte</summary>
+
+- PREPARE · [`planning-and-task-breakdown`](skills/planning-and-task-breakdown/SKILL.md) aide à cadrer le travail.
+- BUILD · [`verification-code-review-change-impact-tdd-e2e`](skills/verification-code-review-change-impact-tdd-e2e/SKILL.md) aide à préparer les tests et la revue.
+
+</details>
 
 | Phase | Responsabilité | Condition importante |
 |---|---|---|
