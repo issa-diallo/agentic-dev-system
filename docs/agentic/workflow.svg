@@ -1,0 +1,322 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="808" viewBox="0 0 896 808"
+     role="img" aria-labelledby="titre description" xml:lang="fr">
+  <title id="titre">Du ticket à la fusion avec Agentic Dev System</title>
+  <desc id="description">Depuis l’URL donnée avec $start-ticket, l’orchestrateur retrouve les règles
+    du dépôt et l’état du ticket. Il cadre les critères et les tests avant le code, à raison d’une
+    capacité par PR. PREPARE et, si requis, PR_SPLIT validés autorisent BUILD. L’auteur des tests
+    intervient si des tests métier sont à écrire, puis l’implementer code dans le worktree isolé
+    de la PR. Verify exécute les tests et produit des preuves. Un reviewer indépendant examine le
+    diff et les preuves. En SHIP, l’orchestrateur prépare et publie la PR. PR_SCOPE vérifie le diff
+    contre le plan, la CI exécute les contrôles et le Lead Tech rend l’avis final. Une seconde lecture
+    distincte est requise en LARGE ou en cas de risque critique. À READY_FOR_HUMAN, le développeur
+    autorise la fusion ou demande une correction. Toute correction renvoie vers BUILD, puis Verify
+    et Review. La fusion autorisée et le nettoyage mènent à DONE.</desc>
+  <defs>
+    <marker id="suivant" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1 1l6 3-6 3z" fill="#43516a"/>
+    </marker>
+    <marker id="retour-build" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1 1l6 3-6 3z" fill="#9a391e"/>
+    </marker>
+
+    <!-- Le même développeur ouvre le ticket et décide de la fusion. -->
+    <g id="developpeur" stroke="#432e42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 96V78c0-14 12-24 26-24h16c14 0 25 10 25 24v18" fill="#f3a97b"/>
+      <path d="M37 96V83m40 13V80" fill="none"/>
+      <path d="M52 52v9q6 8 13 0V49" fill="#d88c65"/>
+      <path d="M38 31q0-19 21-19 21 0 21 19v12q-3 15-21 17-17-1-21-17z" fill="#f4b690"/>
+      <path d="M35 37q-8-27 14-29 10-7 25 0 12 6 8 22l-5 7-5-13q-13 9-30 6l-2 9z" fill="#38283c"/>
+      <path d="M36 35q-7-2-6 5 1 6 8 6m42-10q6-3 6 3 0 6-7 7" fill="#f4b690"/>
+      <path d="M45 37h10v7H45zm19 0h10v7H64zm-9 3h9" fill="#fce2cf"/>
+      <path d="M59 49q4 3 8-1" fill="none"/>
+      <path d="M84 72l13 6 14-13" fill="none" stroke="#432e42" stroke-width="13"/>
+      <path d="M84 72l13 6 12-12" fill="none" stroke="#f3a97b" stroke-width="8"/>
+      <circle cx="112" cy="64" r="6" fill="#f4b690"/>
+    </g>
+
+    <g id="orchestrateur" stroke="#224061" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M68 29V15l9-8" fill="none"/>
+      <circle cx="79" cy="5" r="4" fill="#ffc76d"/>
+      <path d="M30 90q1-19 21-20h26q19 1 23 20v11H30z" fill="#63aed6"/>
+      <rect x="28" y="38" width="66" height="37" rx="14" fill="#c4e6f4"/>
+      <path d="M28 52h-8v13h9m65-13h8v13h-8" fill="#63aed6"/>
+      <rect x="40" y="45" width="42" height="22" rx="7" fill="#224061"/>
+      <path d="M48 56h5m15 0h5" stroke="#c4f0ff" stroke-width="3.5"/>
+      <path d="M46 81v16m13-16h13v9H59z" fill="#e9f6fc"/>
+      <path d="M90 90l15-11 13-27" fill="none" stroke="#224061" stroke-width="12"/>
+      <path d="M90 90l15-11 13-27" fill="none" stroke="#63aed6" stroke-width="7"/>
+      <circle cx="118" cy="53" r="5" fill="#d7eff8"/>
+    </g>
+
+    <g id="auteur-tests" stroke="#58396d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 98V79q3-15 19-16h24q16 1 19 16v19z" fill="#b791db"/>
+      <path d="M26 30l-5-11m45 11 5-11" fill="none"/>
+      <circle cx="20" cy="18" r="4" fill="#f6bf8c"/>
+      <circle cx="72" cy="18" r="4" fill="#f6bf8c"/>
+      <rect x="14" y="29" width="63" height="39" rx="15" fill="#e3d4f5"/>
+      <path d="M27 48q5-7 10 0m18 0q5-7 10 0M41 56q5 4 10 0" fill="none"/>
+      <rect x="48" y="58" width="40" height="42" rx="5" fill="#fff5ec" transform="rotate(8 68 79)"/>
+      <rect x="59" y="57" width="18" height="6" rx="2" fill="#efb991"/>
+      <path d="m55 72 3 3 5-6m-9 17 3 3 5-6m5-9 12 1m-13 12 12 1" fill="none"/>
+      <circle cx="49" cy="82" r="5" fill="#cdb3e8"/>
+    </g>
+
+    <g id="implementer" stroke="#383768" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 93v-9q1-18 20-20h28q20 2 21 20v9z" fill="#827bce"/>
+      <rect x="17" y="29" width="65" height="39" rx="9" fill="#c5c1f0"/>
+      <rect x="28" y="38" width="42" height="20" rx="6" fill="#383768"/>
+      <path d="m34 47 5-3v6zm27 0-5-3v6z" fill="#e5e3fc" stroke="none"/>
+      <path d="M39 29v-8h14" fill="none"/>
+      <circle cx="56" cy="21" r="3" fill="#ffc76d"/>
+      <path d="M24 81h10m33 0h10" stroke="#e5e3fc" stroke-width="4"/>
+      <path d="M37 74h50l-5 26H32z" fill="#34315f"/>
+      <path d="m47 82 5 4-5 4m9 0h9" fill="none" stroke="#e2dcff"/>
+      <path d="M24 101h63" stroke-width="4"/>
+    </g>
+
+    <g id="reviewer" stroke="#503766" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 96V82q2-15 20-17l29-2q18 4 22 17v16" fill="#af85c9"/>
+      <path d="m26 68 14 15 13-15m-12 15v13" fill="none"/>
+      <rect x="17" y="27" width="63" height="41" rx="16" fill="#e9d8f6"/>
+      <path d="M21 36 34 19l30-2 16 15-18-1-41 5z" fill="#71518f"/>
+      <circle cx="47" cy="48" r="12" fill="#f5ecff"/>
+      <circle cx="49" cy="48" r="4" fill="#503766" stroke="none"/>
+      <path d="M65 45h4m-5 11 5-2" fill="none"/>
+      <path d="M76 85l18-11 10-12" fill="none" stroke-width="11"/>
+      <path d="M76 85l18-11 10-12" fill="none" stroke="#af85c9" stroke-width="6"/>
+      <path d="m102 64 12-16" stroke="#503766" stroke-width="7"/>
+      <circle cx="124" cy="37" r="18" fill="#ddf3f5" fill-opacity=".92" stroke-width="4"/>
+      <path d="M115 32q3-5 9-5" fill="none" stroke="#fff" stroke-width="3.5"/>
+    </g>
+
+    <g id="lead-tech" stroke="#24594f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 95V80q2-15 18-17l31-2q18 3 20 18v16z" fill="#6fb8a4"/>
+      <path d="M16 80h14l4-13m51 13H72l-4-13" fill="#f5cc7e"/>
+      <path d="M22 30h57v22q-5 18-28 18-24 0-29-18z" fill="#c3e8d9"/>
+      <path d="M20 33q-3-15 12-17l17 3 17-3q18 2 15 17l-15 5-17-5-17 5z" fill="#5a9e8d"/>
+      <path d="M35 46h8m15 0h8M45 55q6 4 12 0" fill="none"/>
+      <circle cx="51" cy="82" r="5" fill="#f8d993"/>
+      <path d="m77 84 19-7 8-15" fill="none" stroke-width="11"/>
+      <path d="m77 84 19-7 8-15" fill="none" stroke="#6fb8a4" stroke-width="6"/>
+      <circle cx="105" cy="59" r="6" fill="#c3e8d9"/>
+    </g>
+
+    <path id="coche" d="m1 6 3 3 6-7" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+
+  <style>
+    text { font: 16px system-ui, sans-serif; fill: #24314a; }
+    .marque { font-size: 15px; font-weight: 720; fill: #41506a; }
+    .titre { font-size: 32px; font-weight: 760; fill: #142037; }
+    .phase { font-size: 15px; font-weight: 750; letter-spacing: .5px; fill: currentColor; }
+    .role { font-weight: 750; fill: #142037; }
+    .role-paire { font-size: 15px; }
+    .note { font-size: 14px; fill: #41506a; }
+    .skill { font: 700 15px ui-monospace, 'DejaVu Sans Mono', monospace; fill: #5b2b83; }
+    .skill-contextuel { font-size: 14px; }
+    .controle { font-weight: 720; fill: #175f4a; color: #175f4a; }
+    .etat { font: 750 16px ui-monospace, 'DejaVu Sans Mono', monospace; fill: #195540; }
+    .carte { stroke: currentColor; stroke-opacity: .3; }
+    .suite { fill: none; stroke: #43516a; stroke-width: 2; marker-end: url(#suivant); }
+    .retour { fill: none; stroke: #9a391e; stroke-width: 2; stroke-dasharray: 6 4; }
+    .correction { fill: #842e16; font-size: 15px; font-weight: 700; }
+  </style>
+
+  <rect x=".5" y=".5" width="895" height="807" rx="20" fill="#fcfaf6" stroke="#ded8cd"/>
+  <text class="marque" x="30" y="28">Agentic Dev System</text>
+  <text class="titre" x="30" y="61">Du ticket à la fusion</text>
+
+  <g aria-label="Légende">
+    <g transform="translate(536 36)" fill="#43516a">
+      <circle cx="6" cy="1" r="3.8"/>
+      <path d="M0 13v-2a6 6 0 0 1 12 0v2z"/>
+    </g>
+    <text class="note" x="556" y="48">Rôles</text>
+    <rect x="615" y="30" width="63" height="24" rx="5" fill="#eee4f7"/>
+    <text class="skill" x="628" y="47">Skill</text>
+    <use href="#coche" x="700" y="35" class="controle"/>
+    <text class="controle" x="718" y="48">Contrôle</text>
+  </g>
+
+  <g aria-label="Coordination de bout en bout">
+    <rect x="30" y="77" width="836" height="43" rx="8" fill="#142849"/>
+    <text x="48" y="104" fill="#fff" style="fill:#fff">
+      <tspan font-weight="750">Orchestrateur</tspan>
+      <tspan dx="13">Cadre · délègue · valide les preuves · publie</tspan>
+    </text>
+    <path d="M555 99h275" fill="none" stroke="#9bbadd" stroke-width="1.5"/>
+    <g fill="#142849" stroke="#c8ddf5" stroke-width="2">
+      <circle cx="580" cy="99" r="4"/>
+      <circle cx="625" cy="99" r="4"/>
+      <circle cx="670" cy="99" r="4"/>
+      <circle cx="715" cy="99" r="4"/>
+      <circle cx="760" cy="99" r="4"/>
+      <circle cx="805" cy="99" r="4"/>
+    </g>
+  </g>
+
+  <g aria-label="Transitions entre les étapes">
+    <path class="suite" d="M286 265h31"/>
+    <path class="suite" d="M575 265h30"/>
+    <path class="suite" d="M736 414v14a10 10 0 0 1-10 10H168a10 10 0 0 0-10 10v12"/>
+    <path class="suite" d="M286 589h31"/>
+    <path class="suite" d="M575 589h30"/>
+    <path class="retour" d="M157 737v28a8 8 0 0 0 8 8h715m-143-36v36"/>
+    <path class="retour" d="M880 773V266h-13" marker-end="url(#retour-build)"/>
+  </g>
+
+  <g transform="translate(30 145)" style="color:#374d79">
+    <rect class="carte" width="254" height="268" rx="12" fill="#f0f3f9"/>
+    <text class="phase" x="16" y="26">01 · ENTRÉE</text>
+    <g transform="translate(18 38)">
+      <rect width="218" height="115" rx="9" fill="#dee7f5"/>
+      <path d="M0 98h218v8a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#d2dded"/>
+      <use href="#developpeur" x="11" y="12"/>
+      <g transform="translate(118 27) rotate(-8 35 25)" stroke="#48658d" stroke-width="2">
+        <rect width="75" height="50" rx="6" fill="#fffdf8"/>
+        <path d="M1 13h73" />
+        <path d="M12 7h3m5 0h3m5 0h3" stroke-linecap="round"/>
+        <path d="m30 30 6-6a5 5 0 0 1 7 7l-6 6m-1-6-6 6a5 5 0 0 1-7-7l6-6"
+              fill="none" stroke="#3b637e" stroke-linecap="round"/>
+      </g>
+    </g>
+    <text class="role" x="127" y="175" text-anchor="middle">Développeur</text>
+    <rect x="33" y="184" width="188" height="26" rx="5" fill="#eae2f5"/>
+    <text class="skill" x="127" y="202" text-anchor="middle">$start-ticket + URL</text>
+    <text x="127" y="235" text-anchor="middle">Règles du dépôt retrouvées</text>
+    <text x="127" y="254" text-anchor="middle">État du ticket vérifié</text>
+  </g>
+
+  <g transform="translate(319 145)" style="color:#155a89">
+    <rect class="carte" width="254" height="268" rx="12" fill="#eef6fb"/>
+    <text class="phase" x="16" y="26">02 · PREPARE</text>
+    <rect x="125" y="9" width="114" height="23" rx="5" fill="#eee4f7"/>
+    <text class="skill skill-contextuel" x="182" y="25" text-anchor="middle">Skill · plan</text>
+    <g transform="translate(18 38)">
+      <rect width="218" height="115" rx="9" fill="#d6eaf5"/>
+      <path d="M0 100h218v6a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#c8e1ee"/>
+      <rect x="104" y="12" width="100" height="70" rx="5" fill="#fffefa" stroke="#49738e" stroke-width="2"/>
+      <path d="M138 31h29v32m-29-32v32m0-14h29" fill="none" stroke="#49738e" stroke-width="2"/>
+      <g fill="#f3b982" stroke="#49738e" stroke-width="2">
+        <rect x="131" y="23" width="14" height="14" rx="2"/>
+        <rect x="131" y="55" width="14" height="14" rx="2"/>
+        <rect x="160" y="55" width="14" height="14" rx="2"/>
+      </g>
+      <use href="#orchestrateur" x="13" y="8"/>
+    </g>
+    <text class="role" x="127" y="175" text-anchor="middle">Orchestrateur</text>
+    <text x="127" y="197" text-anchor="middle">Critères et tests avant le code</text>
+    <text x="127" y="218" text-anchor="middle">Une capacité par PR</text>
+    <use href="#coche" x="16" y="231" class="controle"/>
+    <text class="controle" x="33" y="241">PREPARE</text>
+    <use href="#coche" x="126" y="231" class="controle"/>
+    <text class="controle" x="143" y="241">PR_SPLIT*</text>
+    <text class="note" x="180" y="258" text-anchor="middle">* si BUILD non trivial</text>
+  </g>
+
+  <g transform="translate(608 145)" style="color:#604093">
+    <rect class="carte" width="258" height="268" rx="12" fill="#f3eef9"/>
+    <text class="phase" x="16" y="26">03 · BUILD · TESTS ET CODE</text>
+    <g transform="translate(18 38)">
+      <rect width="222" height="115" rx="9" fill="#e8dcf4"/>
+      <path d="M0 99h222v7a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#dbcaed"/>
+      <use href="#auteur-tests" x="6" y="7"/>
+      <path class="suite" d="M97 61h26"/>
+      <use href="#implementer" x="128" y="6"/>
+      <rect x="4" y="4" width="214" height="107" rx="7" fill="none" stroke="#997eb1"
+            stroke-width="1.5" stroke-dasharray="4 4"/>
+    </g>
+    <text class="role role-paire" x="70" y="175" text-anchor="middle">Auteur des tests</text>
+    <text class="role role-paire" x="192" y="175" text-anchor="middle">Implementer</text>
+    <text class="note" x="71" y="196" text-anchor="middle">Si tests métier</text>
+    <text class="role" x="129" y="241" text-anchor="middle">Worktree isolé par PR</text>
+  </g>
+
+  <g transform="translate(30 463)" style="color:#604093">
+    <rect class="carte" width="254" height="274" rx="12" fill="#f3eef9"/>
+    <text class="phase" x="16" y="26">04 · BUILD</text>
+    <rect x="117" y="9" width="120" height="23" rx="5" fill="#eee4f7"/>
+    <text class="skill skill-contextuel" x="177" y="25" text-anchor="middle">Skill · revue</text>
+    <g transform="translate(18 38)">
+      <rect width="218" height="115" rx="9" fill="#e8dcf4"/>
+      <path d="M0 99h218v7a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#dbcaed"/>
+      <g transform="translate(135 28)" stroke="#694d83" stroke-width="2" stroke-linecap="round">
+        <path d="M30 1h37v65H16V15z" fill="#f5eefb"/>
+        <path d="M15 10h37v65H1V24z" fill="#fffaf4"/>
+        <path d="M15 10v14H1m11 10h26m-26 8h14m-14 8h22m-22 8h14" fill="none"/>
+        <path d="m32 60 4 4 8-9" fill="none" stroke="#23735b" stroke-width="2.5"/>
+      </g>
+      <use href="#reviewer" x="18" y="11"/>
+    </g>
+    <use href="#coche" x="87" y="160" class="controle"/>
+    <text class="controle" x="103" y="171">Verify</text>
+    <text x="127" y="190" text-anchor="middle">Tests exécutés → preuves</text>
+    <text class="role" x="127" y="215" text-anchor="middle">Reviewer indépendant</text>
+    <text x="127" y="235" text-anchor="middle">Diff et preuves examinés</text>
+    <use href="#coche" x="30" y="248" class="controle"/>
+    <text class="controle" x="46" y="259">Review</text>
+    <text class="correction" x="127" y="259">↓ À corriger</text>
+  </g>
+
+  <g transform="translate(319 463)" style="color:#126554">
+    <rect class="carte" width="254" height="274" rx="12" fill="#edf6f1"/>
+    <text class="phase" x="16" y="26">05 · SHIP</text>
+    <g transform="translate(18 38)">
+      <rect width="218" height="115" rx="9" fill="#d9ede2"/>
+      <path d="M0 99h218v7a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#cbe5d6"/>
+      <g stroke="#386861" stroke-width="2" stroke-linecap="round">
+        <rect x="113" y="14" width="65" height="66" rx="5" fill="#f6da9d"/>
+        <path d="M123 45h28m-28 9h23" fill="none"/>
+        <rect x="145" y="36" width="58" height="63" rx="5" fill="#fffdf8"/>
+        <path d="M156 68h5m-2.5-2.5v5m7.5-2.5h23m-33 10h5m5 0h14" fill="none"/>
+        <circle cx="189" cy="93" r="13" fill="#b9ddc9"/>
+        <path d="m183 93 4 4 8-8" fill="none" stroke-width="2.8" stroke-linejoin="round"/>
+      </g>
+      <text class="note" x="124" y="34">Plan</text>
+      <text class="note" x="157" y="56">Diff</text>
+      <use href="#lead-tech" x="26" y="10"/>
+    </g>
+    <text class="role" x="127" y="174" text-anchor="middle">Lead Tech · avis final</text>
+    <text x="127" y="195" text-anchor="middle">PR publiée par l’orchestrateur</text>
+    <use href="#coche" x="46" y="208" class="controle"/>
+    <text class="controle" x="63" y="219">PR_SCOPE</text>
+    <use href="#coche" x="155" y="208" class="controle"/>
+    <text class="controle" x="172" y="219">CI verte</text>
+    <text x="127" y="236" text-anchor="middle">Diff conforme au plan</text>
+    <text class="note" x="127" y="252" text-anchor="middle">2ᵉ lecture distincte si LARGE</text>
+    <text class="note" x="127" y="266" text-anchor="middle">ou risque critique</text>
+  </g>
+
+  <g transform="translate(608 463)" style="color:#87540a">
+    <rect class="carte" width="258" height="274" rx="12" fill="#fff5e3"/>
+    <text class="phase" x="16" y="26">06 · DÉCISION ET FUSION</text>
+    <g transform="translate(18 38)">
+      <rect width="222" height="115" rx="9" fill="#f9e6c6"/>
+      <path d="M0 99h222v7a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9z" fill="#f6dab3"/>
+      <use href="#developpeur" x="11" y="11"/>
+      <g transform="translate(130 18)" stroke="#4e685b" stroke-width="2" stroke-linejoin="round">
+        <path d="M0 49h17q9 0 9-9V25q0-8 9-8h7M17 49q9 0 9 9v1q0 8 9 8h7"
+              fill="none" stroke-width="2.5"/>
+        <rect x="43" y="2" width="35" height="30" rx="5" fill="#e5f4e3"/>
+        <path d="m51 16 6 6 12-13" fill="none" stroke="#226b4c" stroke-width="3"
+              stroke-linecap="round"/>
+        <rect x="43" y="52" width="35" height="30" rx="5" fill="#f9decf" stroke="#9a533a"/>
+        <path d="M55 61v9h15m-15 0 5-5m-5 5 5 5" fill="none" stroke="#9a391e" stroke-width="2.5"
+              stroke-linecap="round"/>
+      </g>
+    </g>
+    <text class="role" x="129" y="174" text-anchor="middle">Développeur</text>
+    <rect x="44" y="183" width="170" height="24" rx="5" fill="#dbeee2"/>
+    <text class="etat" x="129" y="200" text-anchor="middle">READY_FOR_HUMAN</text>
+    <use href="#coche" x="49" y="216" class="controle"/>
+    <text class="controle" x="66" y="226">Autorise la fusion</text>
+    <text x="129" y="245" text-anchor="middle">Fusion + nettoyage → <tspan class="etat">DONE</tspan></text>
+    <text class="correction" x="129" y="265" text-anchor="middle">↓ Demande une correction</text>
+  </g>
+
+  <rect x="262" y="760" width="373" height="26" rx="5" fill="#fcfaf6"/>
+  <text class="correction" x="448" y="778" text-anchor="middle">
+    Retour en BUILD · Rejouer Verify et Review
+  </text>
+</svg>
