@@ -43,6 +43,12 @@ $start-ticket https://github.com/organisation/depot/issues/123
 
 Cette forme suppose le skill installé dans les skills personnels Codex. Sinon, demander à l'agent de **lire** `.agentic-local/skills/start-ticket/SKILL.md` puis de traiter l'URL. [Voir le skill](skills/start-ticket/SKILL.md).
 
+Pour savoir qui intervient, quels contrôles ont abouti et quand une décision vous revient, activez le mode guidé pour ce ticket.
+
+~~~text
+$start-ticket https://github.com/organisation/depot/issues/123 --guided
+~~~
+
 **Résultat visé :** une PR préparée avec preuves, arrêt possible en `BLOCKED` ou `READY_FOR_HUMAN`. **Aucune fusion automatique :** la validation humaine requise reste obligatoire.
 
 ## Fonctionnement

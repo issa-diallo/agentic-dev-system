@@ -10,6 +10,36 @@ Sortie : PR et état `READY_FOR_HUMAN`, ou checkpoint `BLOCKED` avec cause véri
 et prochaine action. Ne pas annoncer `DONE` : la mission ne comprend pas la fusion.
 Respecter une demande explicitement limitée à PREPARE ou à une autre étape.
 
+## Mode guidé
+
+Le développeur active ce mode pour un ticket avec `$start-ticket <URL> --guided`.
+Une invocation avec l’URL seule utilise la restitution habituelle. Consigner le
+mode choisi dans le checkpoint existant et le reprendre lors d’une poursuite
+de la même mission depuis un handoff vérifié.
+
+En mode guidé, l’orchestrateur envoie de courts messages au fil des transitions
+et précise si le développeur doit intervenir ou si la suite est déjà autorisée.
+Les étapes, les contrôles, les autorisations et le format du résumé final
+s’appliquent dans les deux modes. Enchaîner dès que les contrôles applicables
+passent et que la suite est autorisée.
+
+- **PREPARE** — En fin de phase, expliquer ce que l’orchestrateur a cadré,
+  le périmètre de la PR et les vérifications prévues. Donner le résultat de
+  PREPARE et, si applicable, de PR_SPLIT, puis nommer le rôle qui intervient ensuite.
+- **BUILD** — Au fil des preuves reçues, nommer les agents dont le lancement est
+  attesté et les livrables observés. Distinguer une sélection de skill d’un
+  chargement attesté. Distinguer les contrôles prévus des contrôles exécutés.
+  Donner le résultat réel de Verify et le verdict de revue dès qu’ils sont
+  disponibles. En cas d’échec, expliquer la correction ou la preuve attendue
+  avant la suite.
+- **SHIP** — Dans le résumé final, relier l’état de la PR aux résultats des
+  contrôles de livraison de la révision examinée. À `READY_FOR_HUMAN`, indiquer
+  que le développeur peut autoriser la fusion ou demander une correction.
+
+En cas d’arrêt à `BLOCKED`, quelle que soit la phase, indiquer la cause observée,
+l’action nécessaire et qui peut débloquer la suite. Signaler toute décision ou
+autorisation requise au moment où elle conditionne l’action suivante.
+
 ## Sources et reprise
 
 La session principale est l’orchestrateur. Charger les règles du dépôt et identifier

@@ -1518,6 +1518,16 @@ class ControllerTests(unittest.TestCase):
         backend.boundary.run, backend.boundary.root = system.command, str(system.cgroups)
         thread_id, turns, mutations = 'native-managed-thread-12', [], []
 
+        def read_item(argv, index):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = self.api.main(argv)
+            self.assertEqual(code, 0)
+            return {'type': 'commandExecution', 'id': f'actual-reader-12-{index}',
+                    'status': 'completed', 'exitCode': code,
+                    'command': join([sys.executable, str(SCRIPT), *argv]),
+                    'aggregatedOutput': output.getvalue()}
+
         def rpc(endpoint, method, params, **kwargs):
             if method == 'thread/loaded/list':
                 return {'data': [thread_id] if any(
@@ -1535,13 +1545,16 @@ class ControllerTests(unittest.TestCase):
                 if 'BOOTSTRAP_ONLY' in json.dumps(params):
                     directory = Path(self.request['state']).parent
                     instructions = directory / 'bootstrap-g0.md'
+                    nonce = self.request['transition_id']
                     argv = ['bootstrap-read', '--worktree', str(self.repo),
                             '--instructions', str(instructions), '--handoff', str(self.handoff),
-                            '--nonce', self.request['transition_id']]
-                    output = io.StringIO()
-                    with contextlib.redirect_stdout(output):
-                        code = self.api.main(argv)
-                    self.assertEqual(code, 0)
+                            '--nonce', nonce]
+                    items.append(read_item(argv, len(items)))
+                    for material in json.loads(items[0]['aggregatedOutput'])['materials']:
+                        for part in range(1, material.get('parts', 0) + 1):
+                            argv = ['bootstrap-file', '--path', material['path'],
+                                    '--part', str(part), '--nonce', nonce]
+                            items.append(read_item(argv, len(items)))
                     claimed = {key: copy.deepcopy(self.request[key]) for key in (
                         'worktree', 'branch', 'head', 'plan_sha256', 'handoff_sha256',
                         'parent_permissions')}
@@ -1550,10 +1563,6 @@ class ControllerTests(unittest.TestCase):
                     receipt = directory / 'bootstrap-g0.json'
                     receipt.write_text(json.dumps(claimed))
                     receipt.chmod(0o600)
-                    items = [{'type': 'commandExecution', 'id': 'actual-reader-12',
-                              'status': 'completed', 'exitCode': code,
-                              'command': join([sys.executable, str(SCRIPT), *argv]),
-                              'aggregatedOutput': output.getvalue()}]
                 turns.append({'id': turn_id, 'status': 'completed', 'items': items})
                 return {'turn': {'id': turn_id}}
             return {}
